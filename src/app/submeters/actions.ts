@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
+import { redirect } from 'next/navigation'; 
 
 export async function getSubmeters() {
   const supabase = await createClient();
@@ -17,15 +18,22 @@ export async function getSubmeters() {
 export async function addSubmeter(formData: FormData) {
   const supabase = await createClient();
   
+  const name = formData.get('name')?.toString() || 'Unnamed Submeter';
+  const description = formData.get('description')?.toString().trim() || null;
+  const location = formData.get('location')?.toString().trim() || null;
+  const meterIdentifier = formData.get('meter_identifier')?.toString().trim() || null;
+  
   const { error } = await supabase.from('submeters').insert({
-    name: formData.get('name'),
-    description: formData.get('description'),
-    location: formData.get('location'),
-    meter_identifier: formData.get('meter_identifier'),
+    name,
+    description,
+    location,
+    meter_identifier: meterIdentifier,
   });
 
   if (error) throw new Error(error.message);
+  
   revalidatePath('/submeters');
+  redirect('/submeters');
 }
 
 export async function toggleSubmeterStatus(id: string, currentStatus: boolean) {
@@ -37,5 +45,57 @@ export async function toggleSubmeterStatus(id: string, currentStatus: boolean) {
     .eq('id', id);
 
   if (error) throw new Error(error.message);
+  revalidatePath('/submeters');
+}
+
+export async function getSubmeter(id: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('submeters')
+    .select('*')
+    .eq('id', id)
+    .single();
+
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function updateSubmeter(id: string, formData: FormData) {
+  const supabase = await createClient();
+  
+  const name = formData.get('name')?.toString() || 'Unnamed Submeter';
+  const description = formData.get('description')?.toString().trim() || null;
+  const location = formData.get('location')?.toString().trim() || null;
+  const meterIdentifier = formData.get('meter_identifier')?.toString().trim() || null;
+  
+  const { error } = await supabase.from('submeters').update({
+    name,
+    description,
+    location,
+    meter_identifier: meterIdentifier,
+    updated_at: new Date().toISOString(),
+  }).eq('id', id);
+
+  if (error) throw new Error(error.message);
+  
+  revalidatePath('/submeters');
+  redirect('/submeters');
+}
+
+export async function deleteSubmeter(id: string) {
+  const supabase = await createClient();
+  
+  const { error } = await supabase
+    .from('submeters')
+    .delete()
+    .eq('id', id);
+
+  if (error) {
+    if (error.code === '23503') {
+      throw new Error("Cannot delete this submeter because it has historical readings. Please deactivate it instead to preserve financial records.");
+    }
+    throw new Error(error.message);
+  }
+  
   revalidatePath('/submeters');
 }
