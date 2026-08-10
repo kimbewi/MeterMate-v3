@@ -1,4 +1,5 @@
 import { getDraftBillingPeriod, createBillingPeriod, getSubmetersForReading } from './actions';import ReadingForm from './ReadingForm';
+import EditRateForm from './EditRateForm';
 
 export default async function ReadingsPage() {
   const currentPeriod = await getDraftBillingPeriod();
@@ -43,7 +44,11 @@ export default async function ReadingsPage() {
     <main className="max-w-md mx-auto p-6 pb-20 bg-gray-50 min-h-screen">
       <div className="mb-8">
         <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">Meter Readings</h1>
-        <p className="text-sm text-gray-500 mt-1">Period: {currentPeriod.period} @ ₱{currentPeriod.rate_per_kwh}/kWh</p>
+        <EditRateForm 
+          periodId={currentPeriod.id} 
+          periodName={currentPeriod.period} 
+          initialRate={currentPeriod.rate_per_kwh} 
+        />
       </div>
 
       <div className="space-y-4">

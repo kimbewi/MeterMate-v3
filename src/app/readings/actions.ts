@@ -117,3 +117,22 @@ export async function saveReading(formData: FormData) {
 
   revalidatePath('/readings');
 }
+
+
+export async function updateBillingRate(formData: FormData) {
+  const supabase = await createClient();
+  const id = formData.get('period_id') as string;
+  const rate = parseFloat(formData.get('rate') as string);
+
+  const { error } = await supabase
+    .from('billing_periods')
+    .update({ rate_per_kwh: rate })
+    .eq('id', id)
+    .eq('status', 'Draft'); 
+
+  if (error) throw new Error(error.message);
+  
+  revalidatePath('/readings');
+  revalidatePath('/billing');
+  revalidatePath(`/billing/${id}`);
+}
