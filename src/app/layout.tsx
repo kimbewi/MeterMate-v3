@@ -7,8 +7,11 @@ import TopHeader from "@/components/ui/TopHeader";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Smart Submeter Billing",
+  title: "MeterMate",
   description: "Automated household submeter management",
+  icons: {
+    icon: "/metermate-icon.png", 
+  },
 };
 
 export default function RootLayout({

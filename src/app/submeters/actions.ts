@@ -17,21 +17,21 @@ export async function getSubmeters() {
 
 export async function addSubmeter(formData: FormData) {
   const supabase = await createClient();
-  
   const name = formData.get('name')?.toString() || 'Unnamed Submeter';
   const description = formData.get('description')?.toString().trim() || null;
   const location = formData.get('location')?.toString().trim() || null;
   const meterIdentifier = formData.get('meter_identifier')?.toString().trim() || null;
-  
+  const email = formData.get('email')?.toString().trim() || null;
+
   const { error } = await supabase.from('submeters').insert({
     name,
     description,
     location,
     meter_identifier: meterIdentifier,
+    email, 
   });
 
   if (error) throw new Error(error.message);
-  
   revalidatePath('/submeters');
   redirect('/submeters');
 }
@@ -62,22 +62,23 @@ export async function getSubmeter(id: string) {
 
 export async function updateSubmeter(id: string, formData: FormData) {
   const supabase = await createClient();
-  
   const name = formData.get('name')?.toString() || 'Unnamed Submeter';
   const description = formData.get('description')?.toString().trim() || null;
   const location = formData.get('location')?.toString().trim() || null;
   const meterIdentifier = formData.get('meter_identifier')?.toString().trim() || null;
-  
+  // NEW: Capture optional email
+  const email = formData.get('email')?.toString().trim() || null;
+
   const { error } = await supabase.from('submeters').update({
     name,
     description,
     location,
     meter_identifier: meterIdentifier,
+    email, // <-- Added here
     updated_at: new Date().toISOString(),
   }).eq('id', id);
 
   if (error) throw new Error(error.message);
-  
   revalidatePath('/submeters');
   redirect('/submeters');
 }

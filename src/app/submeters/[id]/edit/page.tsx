@@ -41,6 +41,19 @@ export default async function EditSubmeterPage({ params }: { params: { id: strin
           <input type="text" id="meter_identifier" name="meter_identifier" defaultValue={submeter.meter_identifier || ''} className="block w-full rounded-xl border-gray-200 bg-gray-50 p-3.5 text-gray-900 focus:border-black outline-none border" />
         </div>
         <div>
+          <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1.5">
+            Tenant Email (Optional)
+          </label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            defaultValue={submeter?.email || ''} // Use defaultValue="" for new/page.tsx
+            className="block w-full rounded-xl border-gray-200 bg-gray-50 p-3.5 text-gray-900 focus:border-black focus:ring-black focus:bg-white transition-colors outline-none border"
+            placeholder="tenant@example.com"
+          />
+        </div>
+        <div>
           <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1.5">Description (Optional)</label>
           <textarea id="description" name="description" rows={3} defaultValue={submeter.description || ''} className="block w-full rounded-xl border-gray-200 bg-gray-50 p-3.5 text-gray-900 focus:border-black outline-none border resize-none"></textarea>
         </div>

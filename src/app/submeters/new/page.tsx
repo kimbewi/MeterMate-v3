@@ -55,6 +55,20 @@ export default function NewSubmeterPage() {
           />
         </div>
 
+        {/* NEW: Optional Tenant Email Field (No submeter default value needed here!) */}
+        <div>
+          <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1.5">
+            Tenant Email (Optional)
+          </label>
+          <input 
+            type="email" 
+            id="email" 
+            name="email" 
+            className="block w-full rounded-xl border-gray-200 bg-gray-50 p-3.5 text-gray-900 focus:border-black focus:ring-black focus:bg-white transition-colors outline-none border" 
+            placeholder="tenant@example.com" 
+          />
+        </div>
+
         <div>
           <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1.5">
             Description (Optional)
@@ -63,7 +77,7 @@ export default function NewSubmeterPage() {
             id="description" 
             name="description" 
             rows={3} 
-            className="block w-full rounded-xl border-gray-200 bg-gray-50 p-3.5 text-gray-900 focus:border-black focus:ring-black focus:bg-white transition-colors outline-none border resize-none"
+            className="block w-full rounded-xl border-gray-200 bg-gray-50 p-3.5 text-gray-900 focus:border-black focus:ring-black focus:bg-white transition-colors outline-none border resize-none" 
             placeholder="Additional details..."
           ></textarea>
         </div>
