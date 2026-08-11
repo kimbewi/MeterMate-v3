@@ -9,6 +9,8 @@ export async function getDraftBillingPeriod() {
     .from('billing_periods')
     .select('*')
     .eq('status', 'Draft')
+    .order('created_at', { ascending: false }) 
+    .limit(1)
     .maybeSingle();
 
   if (error) throw new Error(error.message);
@@ -135,4 +137,33 @@ export async function updateBillingRate(formData: FormData) {
   revalidatePath('/readings');
   revalidatePath('/billing');
   revalidatePath(`/billing/${id}`);
+}
+
+export async function getAllBillingPeriods() {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from('billing_periods')
+    .select('id, period, status, rate_per_kwh')
+    .order('created_at', { ascending: false });
+
+  if (error) throw new Error(error.message);
+  return data || [];
+}
+
+export async function getSelectedBillingPeriod(periodId?: string) {
+  const supabase = await createClient();
+
+  let query = supabase.from('billing_periods').select('*');
+
+  if (periodId) {
+    query = query.eq('id', periodId);
+  } else {
+    query = query.order('created_at', { ascending: false });
+  }
+
+  const { data, error } = await query.limit(1);
+
+  if (error) throw new Error(error.message);
+  return data?.[0] || null;
 }

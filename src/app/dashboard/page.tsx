@@ -6,7 +6,7 @@ export default async function DashboardPage() {
   const stats = await getDashboardStats();
 
   return (
-    <main className="max-w-md mx-auto p-6 pb-20 bg-gray-50 min-h-screen">
+    <main className="max-w-4xl mx-auto p-6 pb-20 bg-gray-50 min-h-screen">
       <div className="mb-8">
         <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">Dashboard</h1>
         <p className="text-sm text-gray-500 mt-1">Overview of your current billing cycle.</p>
@@ -14,7 +14,7 @@ export default async function DashboardPage() {
 
       {!stats ? (
         <div className="text-center p-10 text-gray-400 border border-dashed border-gray-300 rounded-2xl bg-transparent">
-          No active billing periods. Start one in the Readings tab!
+          No active billing periods. Wait for an email or start one manually!
         </div>
       ) : (
         <div className="space-y-6">
@@ -25,38 +25,61 @@ export default async function DashboardPage() {
             </div>
             
             <div className="relative z-10">
-              <div className="flex items-center justify-between mb-6">
-                <span className="text-sm font-medium text-gray-400 uppercase tracking-wider">
+              
+              <div className="mb-6">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-xs font-medium text-gray-400 uppercase tracking-wider">
+                    Billing Period
+                  </span>
+                  <span className={`text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full ${stats.period.status === 'Draft' ? 'bg-amber-500/20 text-amber-400' : 'bg-green-500/20 text-green-400'}`}>
+                    {stats.period.status}
+                  </span>
+                </div>
+                <span className="text-sm font-medium text-gray-100 block">
                   {stats.period.period}
                 </span>
-                <span className={`text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full ${stats.period.status === 'Draft' ? 'bg-amber-500/20 text-amber-400' : 'bg-green-500/20 text-green-400'}`}>
-                  {stats.period.status}
-                </span>
               </div>
 
-              <div className="mb-6">
-                <p className="text-sm text-gray-400 mb-1">Total Estimated Bill</p>
-                <p className="text-5xl font-semibold tracking-tight text-white">
-                  <span className="text-3xl text-gray-400 font-medium mr-1">₱</span>
-                  {stats.totalBill.toFixed(2)}
-                </p>
+              {/* Meralco Bill vs Submeter Total */}
+              <div className="grid grid-cols-2 gap-4 mb-6">
+                <div>
+                  <p className="text-sm text-gray-400 mb-1">Meralco Bill</p>
+                  <p className="text-3xl font-semibold tracking-tight text-white">
+                    <span className="text-xl text-gray-400 font-medium mr-1">₱</span>
+                    {stats.period.provider_bill_amount ? stats.period.provider_bill_amount.toFixed(2) : '0.00'}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm text-gray-400 mb-1">Submeter Total</p>
+                  <p className="text-3xl font-semibold tracking-tight text-green-400">
+                    <span className="text-xl text-green-700 font-medium mr-1">₱</span>
+                    {stats.totalBill.toFixed(2)}
+                  </p>
+                </div>
               </div>
 
+              {/* Remaining Total & Rate */}
               <div className="grid grid-cols-2 gap-4 pt-6 border-t border-white/15">
                 <div>
-                  <p className="text-xs text-gray-400 mb-1">Total Consumption</p>
-                  <p className="text-xl font-medium">{stats.totalConsumption} <span className="text-sm text-gray-500">kWh</span></p>
+                  <p className="text-xs text-gray-400 mb-1">Remaining Total</p>
+                  <p className="text-xl font-medium text-green-400">
+                    <span className="text-sm text-green-700 font-normal mr-0.5">₱</span>
+                    {stats.remainingTotal.toFixed(2)}
+                  </p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-400 mb-1">Rate / kWh</p>
-                  <p className="text-xl font-medium">₱{stats.period.rate_per_kwh}</p>
+                  <p className="text-xl font-medium text-white">
+                    <span className="text-sm text-gray-400 font-normal mr-0.5">₱</span>
+                    {stats.period.rate_per_kwh}
+                  </p>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Quick Actions */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-4">
             <Link href="/readings" className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center justify-center gap-2 hover:border-gray-300 transition-all">
               <div className="p-3 bg-blue-50 text-blue-600 rounded-full">
                 <Activity size={24} />
